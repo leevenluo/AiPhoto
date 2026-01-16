@@ -1,0 +1,125 @@
+<!--index.wxml-->
+<view class="page">
+  <!-- 顶部状态栏 -->
+  <view class="status-bar" style="height: {{statusBarHeight}}px;"></view>
+  
+  <!-- 顶部头部 -->
+  <view class="header">
+    <view class="logo-section" bindlongpress="testAPI">
+      <view class="logo">
+        <image 
+          wx:if="{{userAvatar}}"
+          class="user-avatar" 
+          src="{{userAvatar}}" 
+          mode="aspectFill"
+        />
+        <text wx:else class="logo-icon">📷</text>
+      </view>
+      <text class="brand-name">儿童趣拍</text>
+    </view>
+    <view class="points-section">
+      <text class="star-icon">⭐</text>
+      <text class="points">{{userPoints}} 积分</text>
+    </view>
+  </view>
+
+  <!-- 可滚动内容区域 -->
+  <scroll-view class="content" scroll-y>
+    <!-- 主宣传卡片 -->
+    <view class="banner-card" bindtap="createPhoto">
+      <view class="banner-content">
+        <text class="banner-title">为宝贝定制写实大片！</text>
+        <text class="banner-subtitle">只需一张照片，开启专业级写实摄影。</text>
+      </view>
+      <text class="banner-decoration">📷</text>
+    </view>
+
+    <!-- 作品展厅 -->
+    <view class="gallery-section">
+      <view class="section-header">
+        <text class="section-title">作品展厅</text>
+      </view>
+      <view class="gallery-grid">
+        <view class="gallery-item" wx:for="{{galleryImages}}" wx:key="index" bindtap="previewImage" data-src="{{item}}">
+          <image 
+            class="gallery-image" 
+            src="{{item}}" 
+            mode="aspectFit"
+          ></image>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部占位，避免被按钮遮挡 -->
+    <view class="bottom-placeholder"></view>
+  </scroll-view>
+
+  <!-- 固定创作按钮 -->
+  <view class="create-button" bindtap="createPhoto">
+    <text class="create-text">立即创作真实写真</text>
+  </view>
+
+  <!-- 底部导航栏 -->
+  <view class="tabbar">
+    <view class="tab-item active" bindtap="switchTab" data-tab="home">
+      <text class="tab-icon-emoji">🏠</text>
+      <text class="tab-text active">首页</text>
+    </view>
+    <view class="tab-item" bindtap="switchTab" data-tab="create">
+      <text class="tab-icon-emoji">🎨</text>
+      <text class="tab-text">工坊</text>
+    </view>
+    <view class="tab-item" bindtap="switchTab" data-tab="profile">
+      <text class="tab-icon-emoji">👤</text>
+      <text class="tab-text">我的</text>
+    </view>
+  </view>
+
+  <!-- 首次进入授权弹层（强制授权：不允许关闭继续浏览） -->
+  <view class="auth-mask" wx:if="{{needAuth}}" catchtouchmove="noop" catchtap="noop">
+    <view class="auth-card" catchtap="noop">
+      <text class="auth-title">完善个人资料</text>
+      <text class="auth-desc">请选择头像并填写昵称，用于记录您的作品与积分。</text>
+
+      <!-- 头像选择 -->
+      <view class="avatar-section">
+        <text class="avatar-label">选择头像</text>
+        <button class="avatar-btn {{isUploadingAvatar ? 'uploading' : ''}}" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" disabled="{{isUploadingAvatar}}">
+          <image 
+            wx:if="{{tempAvatar}}"
+            class="avatar-img" 
+            src="{{tempAvatar}}" 
+            mode="aspectFill"
+          />
+          <view wx:else class="avatar-placeholder">
+            <text class="avatar-placeholder-icon">👤</text>
+          </view>
+          <view class="avatar-overlay {{isUploadingAvatar ? 'show' : ''}}">
+            <text class="avatar-icon">{{isUploadingAvatar ? '⏳' : '📷'}}</text>
+          </view>
+        </button>
+        <text wx:if="{{isUploadingAvatar}}" class="upload-status">正在上传头像...</text>
+      </view>
+
+      <!-- 昵称输入 -->
+      <view class="nickname-section">
+        <text class="nickname-label">填写昵称</text>
+        <input 
+          class="nickname-input" 
+          type="nickname" 
+          placeholder="请输入您的昵称" 
+          value="{{tempNickname}}"
+          bindinput="onNicknameInput"
+          bindblur="onNicknameBlur"
+          bindfocus="onNicknameFocus"
+          bindnicknamereview="onNicknameReview"
+          maxlength="20"
+        />
+      </view>
+
+      <view class="auth-btn {{canSubmit ? '' : 'disabled'}}" bindtap="onSubmitProfile">
+        <text class="auth-btn-text">完成设置</text>
+      </view>
+    </view>
+  </view>
+</view>

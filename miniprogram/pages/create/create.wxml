@@ -1,0 +1,163 @@
+<!--create.wxml-->
+<view class="page">
+  <!-- 顶部状态栏 -->
+  <view class="status-bar" style="height: {{statusBarHeight}}px;"></view>
+  
+  <!-- 顶部头部 -->
+  <view class="header">
+    <view class="back-section" bindtap="goBack">
+      <text class="back-icon">←</text>
+      <text class="back-text">返回展厅</text>
+    </view>
+    <text class="page-title">魔法实验室</text>
+    <view class="points-section">
+      <text class="star-icon">⭐</text>
+      <text class="points">2 积分</text>
+    </view>
+  </view>
+
+  <!-- 可滚动内容区域 -->
+  <scroll-view class="content" scroll-y>
+    <!-- 步骤1: 准备宝贝照片 -->
+    <view class="step-section">
+      <view class="step-header">
+        <view class="step-number">1</view>
+        <text class="step-title">准备宝贝照片</text>
+      </view>
+
+      <!-- 上传区域 -->
+      <view class="upload-area">
+        <!-- 初始上传状态 -->
+        <view wx:if="{{!photoPath}}" class="upload-placeholder" bindtap="chooseImage">
+          <text class="camera-icon">📷</text>
+          <text class="upload-title">点击选择一张正面照</text>
+          <text class="upload-hint">清晰、光线均匀、露出全脸效果最棒！</text>
+        </view>
+        
+        <!-- 裁剪状态 -->
+        <view wx:elif="{{photoPath && !croppedPhotoPath}}" class="crop-container">
+          <image class="crop-image" src="{{photoPath}}" mode="aspectFit"></image>
+          
+          <!-- 裁剪框 -->
+          <view 
+            class="crop-box {{isDragging ? 'dragging' : ''}} {{isResizing ? 'resizing' : ''}}" 
+            style="left: {{cropBox.left}}px; top: {{cropBox.top}}px; width: {{cropBox.width}}px; height: {{cropBox.height}}px;"
+            bindtouchstart="onCropTouchStart"
+            bindtouchmove="onCropTouchMove"
+            bindtouchend="onCropTouchEnd"
+          >
+            <!-- 四个角的缩放手柄 -->
+            <view 
+              class="crop-handle crop-handle-tl" 
+              data-handle="tl"
+              catchtouchstart="onResizeHandleTouchStart"
+              catchtouchmove="onResizeHandleTouchMove"
+            ></view>
+            <view 
+              class="crop-handle crop-handle-tr" 
+              data-handle="tr"
+              catchtouchstart="onResizeHandleTouchStart"
+              catchtouchmove="onResizeHandleTouchMove"
+            ></view>
+            <view 
+              class="crop-handle crop-handle-bl" 
+              data-handle="bl"
+              catchtouchstart="onResizeHandleTouchStart"
+              catchtouchmove="onResizeHandleTouchMove"
+            ></view>
+            <view 
+              class="crop-handle crop-handle-br" 
+              data-handle="br"
+              catchtouchstart="onResizeHandleTouchStart"
+              catchtouchmove="onResizeHandleTouchMove"
+            ></view>
+          </view>
+          
+          <!-- 裁剪提示 -->
+          <view class="crop-hint">
+            <text class="crop-hint-text">拖拽移动位置，拖拽角落缩放大小 (3:4比例)</text>
+          </view>
+          
+          <!-- 裁剪尺寸显示 -->
+          <view class="crop-size-info">
+            <text class="crop-size-text">{{Math.round(cropBox.width)}} × {{Math.round(cropBox.height)}}</text>
+            <text class="crop-ratio-text">3:4</text>
+          </view>
+        </view>
+        
+        <!-- 完成状态 - 显示裁剪后的图片 -->
+        <view wx:else class="uploaded-photo-container" bindtap="editCrop">
+          <image class="uploaded-photo" src="{{croppedPhotoPath}}" mode="aspectFit"></image>
+          <view class="edit-overlay">
+            <text class="edit-icon">✏️</text>
+            <text class="edit-text">点击重新裁剪</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 裁剪操作按钮 -->
+      <view wx:if="{{photoPath && !croppedPhotoPath}}" class="crop-actions">
+        <view class="crop-btn crop-btn-cancel" bindtap="cancelCrop">重新选择</view>
+        <view class="crop-btn crop-btn-confirm" bindtap="confirmCrop">确定裁剪</view>
+      </view>
+    </view>
+
+    <!-- 步骤2: 主题特效 -->
+    <view class="step-section">
+      <view class="step-header">
+        <view class="step-number step-number-blue">2</view>
+        <text class="step-title">主题特效</text>
+      </view>
+
+      <!-- 主题选择区域 -->
+      <view class="theme-area">
+        <view class="theme-grid">
+          <view 
+            class="theme-item {{selectedTheme === 'classic_nine' ? 'active' : ''}}" 
+            bindtap="selectTheme" 
+            data-theme="classic_nine"
+          >
+            <view class="theme-icon">📸</view>
+            <text class="theme-name">经典九图</text>
+            <text class="theme-desc">九宫格照片墙风格</text>
+          </view>
+          
+          <!-- 更多主题占位 -->
+          <view class="theme-item theme-item-coming">
+            <view class="theme-icon">🎨</view>
+            <text class="theme-name">更多主题</text>
+            <text class="theme-desc">敬请期待</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 步骤3: 灵感工坊 -->
+    <view class="step-section">
+      <view class="step-header">
+        <view class="step-number step-number-purple">3</view>
+        <text class="step-title">灵感工坊 <text class="pro-badge">Pro</text></text>
+      </view>
+
+      <!-- 提示信息 -->
+      <view class="hint-box">
+        <text class="hint-icon">💡</text>
+        <text class="hint-text">选择主题特效，系统会自动生成对应的AI写真风格</text>
+      </view>
+    </view>
+
+    <!-- 底部占位 -->
+    <view class="bottom-placeholder"></view>
+  </scroll-view>
+
+  <!-- 固定生成按钮 -->
+  <view class="generate-button {{croppedPhotoPath && selectedTheme ? 'active' : ''}}" bindtap="generatePhoto">
+    <text class="generate-text">开始生成魔法写真</text>
+  </view>
+
+  <!-- 隐藏的canvas用于裁剪 (3:4比例) -->
+  <canvas 
+    canvas-id="cropCanvas" 
+    style="position: fixed; top: -9999px; left: -9999px; width: 480px; height: 640px;"
+  ></canvas>
+</view>

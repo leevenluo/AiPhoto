@@ -1,0 +1,96 @@
+<!--profile.wxml-->
+<view class="page">
+  <!-- 顶部状态栏 -->
+  <view class="status-bar" style="height: {{statusBarHeight}}px;"></view>
+  
+  <!-- 顶部头部 -->
+  <view class="header">
+    <view class="logo-section">
+      <view class="logo">
+        <image 
+          wx:if="{{userAvatar}}"
+          class="user-avatar" 
+          src="{{userAvatar}}" 
+          mode="aspectFill"
+        />
+        <text wx:else class="logo-icon">📷</text>
+      </view>
+      <text class="brand-name">个人中心</text>
+    </view>
+    <view class="points-section">
+      <text class="star-icon">⭐</text>
+      <text class="points">{{userPoints}} 积分</text>
+    </view>
+  </view>
+
+  <!-- 可滚动内容区域 -->
+  <scroll-view class="content" scroll-y>
+    <!-- 用户信息卡片 -->
+    <view class="user-card">
+      <view class="user-avatar-large">
+        <image 
+          wx:if="{{userAvatar}}"
+          class="avatar-img" 
+          src="{{userAvatar}}" 
+          mode="aspectFill"
+        />
+        <view wx:else class="avatar-placeholder">
+          <text class="avatar-placeholder-icon">👤</text>
+        </view>
+      </view>
+      <view class="user-info">
+        <text class="user-nickname">{{userNickname || '未设置昵称'}}</text>
+        <text class="user-desc">AI写真创作者</text>
+      </view>
+    </view>
+
+    <!-- 功能菜单 -->
+    <view class="menu-section">
+      <view class="menu-item" bindtap="viewMyWorks">
+        <view class="menu-icon">🖼️</view>
+        <view class="menu-content">
+          <text class="menu-title">我的作品</text>
+          <text class="menu-desc">查看已生成的AI写真</text>
+        </view>
+        <view class="menu-arrow">></view>
+      </view>
+
+      <view class="menu-item" bindtap="viewPointsHistory">
+        <view class="menu-icon">⭐</view>
+        <view class="menu-content">
+          <text class="menu-title">积分记录</text>
+          <text class="menu-desc">查看积分获取和使用记录</text>
+        </view>
+        <view class="menu-arrow">></view>
+      </view>
+
+      <view class="menu-item" bindtap="editProfile">
+        <view class="menu-icon">⚙️</view>
+        <view class="menu-content">
+          <text class="menu-title">编辑资料</text>
+          <text class="menu-desc">修改头像和昵称</text>
+        </view>
+        <view class="menu-arrow">></view>
+      </view>
+    </view>
+
+    <!-- 底部占位，避免被按钮遮挡 -->
+    <view class="bottom-placeholder"></view>
+  </scroll-view>
+
+  <!-- 底部导航栏 -->
+  <view class="tabbar">
+    <view class="tab-item" bindtap="switchTab" data-tab="home">
+      <text class="tab-icon-emoji">🏠</text>
+      <text class="tab-text">首页</text>
+    </view>
+    <view class="tab-item" bindtap="switchTab" data-tab="create">
+      <text class="tab-icon-emoji">🎨</text>
+      <text class="tab-text">工坊</text>
+    </view>
+    <view class="tab-item active" bindtap="switchTab" data-tab="profile">
+      <text class="tab-icon-emoji">👤</text>
+      <text class="tab-text active">我的</text>
+    </view>
+  </view>
+</view>

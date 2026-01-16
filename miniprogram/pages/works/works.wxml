@@ -1,0 +1,101 @@
+<!--works.wxml-->
+<view class="page">
+  <!-- 顶部状态栏 -->
+  <view class="status-bar" style="height: {{statusBarHeight}}px;"></view>
+  
+  <!-- 顶部头部 -->
+  <view class="header">
+    <view class="logo-section">
+      <view class="back-btn" bindtap="goBack">
+        <text class="back-icon">←</text>
+      </view>
+      <view class="logo">
+        <image 
+          wx:if="{{userAvatar}}"
+          class="user-avatar" 
+          src="{{userAvatar}}" 
+          mode="aspectFill"
+        />
+        <text wx:else class="logo-icon">📷</text>
+      </view>
+      <text class="brand-name">我的作品</text>
+    </view>
+    <view class="points-section">
+      <text class="star-icon">⭐</text>
+      <text class="points">{{userPoints}} 积分</text>
+    </view>
+  </view>
+
+  <!-- 可滚动内容区域 -->
+  <scroll-view class="content" scroll-y>
+    <!-- 作品统计 -->
+    <view class="stats-card">
+      <view class="stats-item">
+        <text class="stats-number">{{totalWorks}}</text>
+        <text class="stats-label">总作品数</text>
+      </view>
+      <view class="stats-divider"></view>
+      <view class="stats-item">
+        <text class="stats-number">{{recentWorks}}</text>
+        <text class="stats-label">本月新增</text>
+      </view>
+    </view>
+
+    <!-- 作品展示 -->
+    <view class="gallery-section">
+      <view class="section-header">
+        <text class="section-title">我的作品</text>
+      </view>
+      
+      <!-- 空状态 -->
+      <view class="empty-state" wx:if="{{myWorks.length === 0 && !isLoading}}">
+        <text class="empty-icon">🎨</text>
+        <text class="empty-title">还没有作品</text>
+        <text class="empty-desc">快去创作你的第一张AI写真吧！</text>
+        <view class="empty-btn" bindtap="goToCreate">
+          <text>立即创作</text>
+        </view>
+      </view>
+
+      <!-- 加载状态 -->
+      <view class="loading-state" wx:if="{{isLoading}}">
+        <text class="loading-text">加载中...</text>
+      </view>
+
+      <!-- 作品网格 -->
+      <view class="gallery-grid" wx:if="{{myWorks.length > 0}}">
+        <view class="gallery-item" wx:for="{{myWorks}}" wx:key="id" bindtap="previewImage" data-src="{{item.imageUrl}}" data-index="{{index}}">
+          <image 
+            class="gallery-image" 
+            src="{{item.imageUrl}}" 
+            mode="aspectFit"
+            bindload="onImageLoad"
+            binderror="onImageError"
+          ></image>
+          <view class="image-overlay">
+            <text class="image-date">{{item.createTime}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部占位，避免被按钮遮挡 -->
+    <view class="bottom-placeholder"></view>
+  </scroll-view>
+
+  <!-- 底部导航栏 -->
+  <view class="tabbar">
+    <view class="tab-item" bindtap="switchTab" data-tab="home">
+      <text class="tab-icon-emoji">🏠</text>
+      <text class="tab-text">首页</text>
+    </view>
+    <view class="tab-item" bindtap="switchTab" data-tab="create">
+      <text class="tab-icon-emoji">🎨</text>
+      <text class="tab-text">工坊</text>
+    </view>
+    <view class="tab-item" bindtap="switchTab" data-tab="profile">
+      <text class="tab-icon-emoji">👤</text>
+      <text class="tab-text">我的</text>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,170 @@
+<!-- result.wxml -->
+<view class="container" style="padding-top: {{statusBarHeight}}px;">
+  <!-- 顶部品牌栏 -->
+  <view class="topbar">
+    <view class="brand">
+      <view class="brand-avatar">
+        <image 
+          wx:if="{{userAvatar}}"
+          class="user-avatar" 
+          src="{{userAvatar}}" 
+          mode="aspectFill"
+        />
+        <text wx:else class="brand-emoji">📷</text>
+      </view>
+      <text class="brand-name">儿童趣拍</text>
+    </view>
+
+    <view class="points-pill">
+      <text class="points-star">⭐</text>
+      <text class="points-text">{{userPoints}} 积分</text>
+    </view>
+  </view>
+
+  <!-- 标题行 -->
+  <view class="hero">
+    <view class="hero-left">
+      <text class="hero-title">见证奇迹时刻！</text>
+      <text class="hero-sparkle">✨</text>
+    </view>
+    <view class="hero-action" bindtap="regeneratePhoto">
+      <text>再来一张</text>
+    </view>
+  </view>
+
+  <!-- 图片区域（白色相框） -->
+  <view class="photo-shell">
+    <view class="photo-frame">
+      <!-- 调试信息 -->
+      <view class="debug-info" wx:if="{{!imageUrl}}">
+        <text class="debug-text">调试信息:</text>
+        <text class="debug-text">taskId: {{taskId || '未设置'}}</text>
+        <text class="debug-text">imageUrl: {{imageUrl || '未设置'}}</text>
+        <text class="debug-text">originalUrl: {{originalImageUrl || '未设置'}}</text>
+      </view>
+      
+      <!-- 加载状态 -->
+      <view class="loading-placeholder" wx:if="{{!isImageLoaded && imageUrl}}">
+        <text>图片加载中...</text>
+        <text class="debug-url">{{imageUrl}}</text>
+      </view>
+
+      <!-- 错误状态 -->
+      <view class="error-placeholder" wx:if="{{!imageUrl}}">
+        <text class="error-icon">😅</text>
+        <text>暂无生成结果</text>
+        <text class="error-detail">请检查生成流程是否完整</text>
+      </view>
+
+      <!-- 正常图片 -->
+      <view 
+        wx:if="{{imageUrl}}"
+        class="image-container"
+        bindtouchstart="onTouchStart"
+        bindtouchmove="onTouchMove"
+        bindtouchend="onTouchEnd"
+        bindtap="onDoubleTap"
+      >
+        <image
+          class="result-image"
+          src="{{imageUrl}}"
+          mode="aspectFill"
+          bindload="onImageLoad"
+          binderror="onImageError"
+          style="transform: scale({{scale}}) translate({{translateX}}px, {{translateY}}px); transition: {{isScaling ? 'none' : 'transform 0.3s ease'}};"
+        />
+      </view>
+
+      <!-- 原图覆盖层（长按时显示） -->
+      <view class="original-overlay {{showOriginalImage ? 'show' : ''}}" wx:if="{{originalImageUrl}}">
+        <view 
+          class="image-container"
+          bindtouchstart="onTouchStart"
+          bindtouchmove="onTouchMove"
+          bindtouchend="onTouchEnd"
+          bindtap="onDoubleTap"
+        >
+          <image 
+            class="original-image" 
+            src="{{originalImageUrl}}" 
+            mode="aspectFill"
+            style="transform: scale({{scale}}) translate({{translateX}}px, {{translateY}}px); transition: {{isScaling ? 'none' : 'transform 0.3s ease'}};"
+          />
+        </view>
+      </view>
+
+      <!-- 长按对比原图提示（按压区域也在图内） -->
+      <view
+        class="compare-tip"
+        wx:if="{{isImageLoaded && originalImageUrl}}"
+        bindtouchstart="showOriginal"
+        bindtouchend="hideOriginal"
+      >
+        <text>长按对比原图</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="action-row">
+    <view class="btn btn-save" bindtap="saveImage">
+      <view class="btn-inner">
+        <view class="btn-icon-wrap">
+          <text class="btn-icon">💾</text>
+        </view>
+        <view class="btn-text-wrap">
+          <text class="btn-text">保存</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="btn btn-share" bindtap="shareImage">
+      <view class="btn-inner">
+        <view class="btn-icon-wrap">
+          <text class="btn-icon">🚀</text>
+        </view>
+        <view class="btn-text-wrap">
+          <text class="btn-text">分享</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 实体冲印卡片 -->
+  <view class="print-banner">
+    <view class="print-left">
+      <view class="print-icon-wrap">
+        <text class="print-icon">🖨️</text>
+      </view>
+      <view class="print-copy">
+        <text class="print-title">实体冲印</text>
+        <text class="print-desc">定制专属画册或萌娃手机壳。</text>
+      </view>
+    </view>
+
+    <view class="print-cta" bindtap="goToMall">
+      <text>前往商城</text>
+    </view>
+  </view>
+
+  <!-- 隐私提示 -->
+  <view class="privacy-notice">
+    <text>保护宝贝隐私：原图将在 24 小时后自动删除，写真将保存在您的相册中。</text>
+  </view>
+
+  <!-- 底部导航栏 -->
+  <view class="tabbar">
+    <view class="tab-item" bindtap="switchTab" data-tab="home">
+      <text class="tab-icon-emoji">🏠</text>
+      <text class="tab-text">首页</text>
+    </view>
+    <view class="tab-item" bindtap="switchTab" data-tab="create">
+      <text class="tab-icon-emoji">🎨</text>
+      <text class="tab-text">工坊</text>
+    </view>
+    <view class="tab-item" bindtap="switchTab" data-tab="profile">
+      <text class="tab-icon-emoji">👤</text>
+      <text class="tab-text">我的</text>
+    </view>
+  </view>
+</view>
